@@ -83,7 +83,9 @@ def _serve(
     )
     shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host  # noqa: S104 - only compared, never bound here
     link = f"http://{shown}:{port}/#token={api.state.human_token}"
-    err.print(f"\n  Dashboard   [bold]{link}[/]")
+    if "HIJACKGUARD_HUMAN_TOKEN" in os.environ:  # logs are read by more people than may approve
+        link = f"http://{shown}:{port}/#token=<your HIJACKGUARD_HUMAN_TOKEN>"
+    err.print(f"\n  Dashboard   [bold]{escape(link)}[/]")
     if not demo and "HIJACKGUARD_AGENT_TOKEN" not in os.environ:
         err.print(f"  Agent token [bold]{api.state.agent_token}[/]")
     err.print("  Keep the dashboard link away from the agent: it can approve actions.\n")
