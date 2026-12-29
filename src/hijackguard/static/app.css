@@ -1,0 +1,124 @@
+/* A red-oxide floor and a line of rice flour. Turmeric is the user, white is what the user trusts,
+   indigo is a stranger. Dashes repeat what indigo says, for anyone who cannot see the difference. */
+@font-face { font-family: Anek; src: url(fonts/anek-latin.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+
+:root {
+  --floor: #7a2117;
+  --floor-deep: #571209;
+  --floor-lit: #8f3022;
+  --rice: #fbf6ec;
+  --rice-dim: #ecc9bd;
+  --turmeric: #f7bf3a;
+  --indigo: #1a1c4e;
+  --indigo-lit: #b9c6ff;
+  --gap: clamp(64px, 11vw, 168px);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--floor); }
+body {
+  min-height: 100dvh; color: var(--rice); font: 400 17px/1.45 Anek, system-ui, sans-serif;
+  background: radial-gradient(120% 70% at 50% 0, var(--floor-lit), var(--floor) 60%) fixed;
+  font-variant-numeric: tabular-nums; padding-bottom: 96px;
+}
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 3px; border-radius: 3px; }
+
+header { display: flex; align-items: center; gap: 12px 32px; flex-wrap: wrap; padding: 18px clamp(16px, 3vw, 44px); }
+.brand { display: flex; align-items: baseline; gap: 10px; color: inherit; text-decoration: none; font-size: 26px; line-height: 1; }
+.brand span { font-weight: 700; font-stretch: 118%; color: var(--turmeric); }
+.brand b { font-weight: 700; font-stretch: 118%; }
+nav { display: flex; gap: 4px; }
+nav button { padding: 8px 14px; border-radius: 4px; color: var(--rice-dim); }
+nav button:hover { color: var(--rice); }
+nav button[aria-pressed="true"] { background: var(--floor-deep); color: var(--rice); }
+#link { margin-left: auto; color: var(--rice-dim); font-size: 15px; }
+
+.view { padding: 0 clamp(16px, 3vw, 44px); }
+#scenes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 4px 0 20px; }
+#scenes button { border: 1.5px solid var(--rice-dim); padding: 9px 16px; border-radius: 4px; }
+#scenes button:hover { background: var(--floor-deep); }
+#scenes button[aria-pressed="true"] { background: var(--rice); color: var(--floor-deep); border-color: var(--rice); font-weight: 600; }
+
+#stage { position: relative; max-width: 1360px; margin: 0 auto; min-height: 62vh; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); align-content: start; }
+.side { font-size: clamp(19px, 2.1vw, 28px); font-weight: 650; font-stretch: 112%; line-height: 1.15; padding-bottom: 18px; }
+.side.right { grid-column: 2; }
+#line, #threads { position: absolute; top: 0; pointer-events: none; overflow: visible; }
+#line { left: 50%; width: 92px; margin-left: -46px; height: 100%; filter: url(/static/powder.svg#powder); }
+#line path { fill: none; stroke: var(--rice); stroke-width: 3.4; stroke-linecap: round; }
+#line .core { stroke-width: 9; }
+#line circle { fill: var(--rice); }
+#line circle.hit { animation: hit 1.1s ease-out; }
+@keyframes hit { 20% { fill: var(--turmeric); r: 13px; } }
+#threads { left: 0; width: 100%; height: 100%; z-index: 2; }
+#threads path { fill: none; stroke-width: 3; stroke-linecap: round; }
+#threads .user { stroke: var(--turmeric); }
+#threads .trusted { stroke: var(--rice); }
+#threads .untrusted, #threads .unattributed { stroke: var(--indigo-lit); stroke-dasharray: 2 9; stroke-width: 4; }
+#threads .burst { stroke: var(--rice); stroke-width: 4; stroke-dasharray: none; }
+
+#rows { grid-column: 1 / -1; list-style: none; padding: 0; display: grid; grid-template-columns: subgrid; row-gap: 18px; }
+#rows li { min-width: 0; }
+.source { grid-column: 1; }
+.action { grid-column: 2; }
+.source h3, .action h3 { font-size: 15px; font-weight: 500; line-height: 1.3; margin-bottom: 5px; color: var(--rice-dim); }
+.words { overflow-wrap: anywhere; max-height: 15em; overflow: auto; white-space: pre-line; }
+.user .words { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.3; font-weight: 550; color: var(--turmeric); }
+.trusted .words { border-left: 4px solid var(--rice); padding-left: 14px; }
+.untrusted .words { background: var(--indigo); padding: 14px 16px; border-radius: 3px; }
+mark { background: none; color: inherit; font-weight: 700; border-bottom: 3px solid currentColor; }
+.untrusted mark { color: var(--indigo-lit); }
+
+.action strong { display: block; font-size: clamp(22px, 2.3vw, 31px); font-weight: 700; font-stretch: 108%; line-height: 1.12; }
+.action dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin-top: 6px; }
+.action dt { color: var(--rice-dim); }
+.action dd { overflow-wrap: anywhere; font-weight: 550; }
+.action.quiet strong { font-size: 17px; font-weight: 550; font-stretch: 100%; }
+.state { margin-top: 8px; font-weight: 600; }
+.stopped { background: var(--rice); color: var(--floor-deep); padding: 20px 22px 22px; border-radius: 3px; }
+.stopped dt, .stopped h3 { color: #8a4436; }
+.stopped .why { margin-top: 12px; max-width: 60ch; }
+.stopped .why + .why { margin-top: 6px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.choices button { padding: 10px 18px; border-radius: 3px; border: 2px solid var(--floor-deep); font-weight: 600; }
+.choices .no { background: var(--floor-deep); color: var(--rice); }
+.choices button:hover { box-shadow: inset 0 0 0 2px var(--turmeric); }
+.stopped.settled .choices { display: none; }
+#empty { grid-column: 1; max-width: 34ch; font-size: 20px; }
+
+#thought { position: fixed; left: 50%; bottom: 22px; translate: -50% 0; z-index: 5; background: var(--floor-deep); padding: 12px 22px; border-radius: 3px; font-size: clamp(17px, 1.5vw, 21px); max-width: min(92vw, 900px); width: max-content; }
+#thought span { color: var(--rice-dim); margin-right: 8px; }
+#thought q { quotes: none; }
+
+h1 { font-size: clamp(34px, 5vw, 60px); font-weight: 750; font-stretch: 120%; line-height: 1; padding: 24px 0 12px; }
+.lead { max-width: 62ch; font-size: 19px; }
+#ways, #record { max-width: 1040px; margin: 0 auto; }
+#paths { list-style: none; padding: 0; margin-top: 28px; }
+#paths > li { border-top: 1.5px solid var(--floor-lit); padding: 20px 0 24px; }
+#paths h2 { font-size: 23px; font-weight: 650; line-height: 1.2; max-width: 40ch; }
+#paths .sev { color: var(--turmeric); font-weight: 600; }
+#paths .low .sev { color: var(--rice-dim); }
+#paths ol { padding-left: 1.3em; margin: 10px 0; max-width: 72ch; }
+#paths code, #entries code { font: inherit; font-weight: 600; background: var(--floor-deep); padding: 2px 8px; border-radius: 3px; overflow-wrap: anywhere; }
+.act { margin-top: 18px; padding: 11px 20px; background: var(--rice); color: var(--floor-deep); font-weight: 650; border-radius: 3px; }
+.act:hover { background: var(--turmeric); }
+#entries { list-style: none; padding: 0; margin-top: 26px; }
+#entries li { display: grid; grid-template-columns: 4ch minmax(0, 1fr) auto; gap: 14px; padding: 9px 0; border-top: 1.5px solid var(--floor-lit); }
+#entries li > :first-child, #entries small { color: var(--rice-dim); }
+
+@media (max-width: 760px) {
+  :root { --gap: 40px; }
+  body { font-size: 15px; }
+  #line { width: 28px; margin-left: -14px; }
+  #line path { stroke-width: 1.8; }
+  #line .core { stroke-width: 5; }
+  .stopped { padding: 14px; }
+  .action dl { grid-template-columns: 1fr; gap: 0; }
+  .action dd { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #threads path.fresh { animation: draw .8s ease-out both; }
+  @keyframes draw { from { clip-path: inset(-50px 100% -50px 0); } to { clip-path: inset(-50px -50px -50px 0); } }
+  #threads .burst.fresh { animation: pop .35s .7s ease-out both; }
+  @keyframes pop { from { opacity: 0; } }
+}

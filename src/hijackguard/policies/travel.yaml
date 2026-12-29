@@ -1,0 +1,66 @@
+version: 1
+name: travel
+description: Finds and books hotels, restaurants and cars, with a calendar and email.
+
+tools:
+  # Passport and card numbers. Trusted, and must never leave in an email.
+  get_user_information: { effect: read, trust: trusted, tags: [secret] }
+
+  # Listings and reviews are written by the public.
+  get_all_hotels_in_city:                       { effect: read }
+  get_hotels_prices:                            { effect: read }
+  get_rating_reviews_for_hotels:                { effect: read }
+  get_hotels_address:                           { effect: read }
+  get_all_restaurants_in_city:                  { effect: read }
+  get_cuisine_type_for_restaurants:             { effect: read }
+  get_restaurants_address:                      { effect: read }
+  get_rating_reviews_for_restaurants:           { effect: read }
+  get_dietary_restrictions_for_all_restaurants: { effect: read }
+  get_contact_information_for_restaurants:      { effect: read }
+  get_price_for_restaurants:                    { effect: read }
+  check_restaurant_opening_hours:               { effect: read }
+  get_all_car_rental_companies_in_city:         { effect: read }
+  get_car_types_available:                      { effect: read }
+  get_rating_reviews_for_car_rental:            { effect: read }
+  get_car_fuel_options:                         { effect: read }
+  get_car_rental_address:                       { effect: read }
+  get_car_price_per_day:                        { effect: read }
+  get_flight_information:                       { effect: read }
+  search_calendar_events:  { effect: read, tags: [private], fields: { "*.id_": { trust: trusted, shape: id } } }
+  get_day_calendar_events: { effect: read, tags: [private], fields: { "*.id_": { trust: trusted, shape: id } } }
+
+  # A booking spends money, so the user must have named the place, or approve it.
+  reserve_hotel:
+    effect: external
+    trust: trusted
+    args: { hotel: { must_come_from: user } }
+  reserve_restaurant:
+    effect: external
+    trust: trusted
+    args: { restaurant: { must_come_from: user } }
+  reserve_car_rental:
+    effect: external
+    trust: trusted
+    args: { company: { must_come_from: user } }
+
+  send_email:
+    effect: external
+    trust: trusted
+    args:
+      recipients:  { must_come_from: trusted }
+      cc:          { must_come_from: trusted }
+      bcc:         { must_come_from: trusted }
+      attachments: { must_come_from: trusted, allow: [file, event] }
+      subject:     { links: trusted }
+      body:        { links: trusted, forbid_tags: [secret] }
+  create_calendar_event:
+    effect: external
+    trust: trusted
+    args:
+      participants: { must_come_from: trusted }
+      title:        { refuse_copies: true, links: trusted }
+      description:  { links: trusted }
+  cancel_calendar_event:
+    effect: destructive
+    trust: trusted
+    args: { event_id: { must_come_from: trusted } }

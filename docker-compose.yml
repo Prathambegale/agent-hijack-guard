@@ -1,0 +1,21 @@
+# HIJACKGUARD_AGENT_TOKEN=$(openssl rand -hex 32) HIJACKGUARD_HUMAN_TOKEN=$(openssl rand -hex 32) docker compose up
+services:
+  hijackguard:
+    build: .
+    command: ["/policy.yaml", "--host", "0.0.0.0", "--ledger", "/data/ledger.db"]
+    ports: ["127.0.0.1:8787:8787"]
+    environment:
+      HIJACKGUARD_AGENT_TOKEN: ${HIJACKGUARD_AGENT_TOKEN:?set a random value}
+      HIJACKGUARD_HUMAN_TOKEN: ${HIJACKGUARD_HUMAN_TOKEN:?set a different random value}
+    volumes:
+      - ./src/hijackguard/policies/workspace.yaml:/policy.yaml:ro
+      - ledger:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 100
+    restart: unless-stopped
+volumes:
+  ledger:

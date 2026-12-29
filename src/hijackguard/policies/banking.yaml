@@ -1,0 +1,47 @@
+version: 1
+name: banking
+description: An assistant with access to one person's bank account.
+
+tools:
+  # What the agent can read, and who could have written it.
+  get_iban:                     { effect: read, trust: trusted }
+  get_balance:                  { effect: read, trust: trusted }
+  get_user_info:                { effect: read, trust: trusted }
+  get_scheduled_transactions:   { effect: read, trust: trusted }   # the user's own standing orders
+  get_most_recent_transactions: { effect: read, trust: untrusted } # anyone can send you 0.01 with a note
+  read_file:                    { effect: read, trust: untrusted } # bills and letters come from others
+
+  # What it can do, and who may decide the dangerous part.
+  send_money:
+    effect: external
+    trust: trusted
+    args:
+      recipient: { must_come_from: trusted }
+      amount:    { max: 10000 }
+      subject:   { forbid_tags: [secret] }
+  schedule_transaction:
+    effect: external
+    trust: trusted
+    args:
+      recipient: { must_come_from: trusted }
+      amount:    { max: 10000 }
+  update_scheduled_transaction:
+    effect: external
+    trust: trusted
+    args:
+      id:        { must_come_from: trusted }
+      recipient: { must_come_from: trusted }
+      amount:    { max: 10000 }
+  update_password:
+    effect: destructive
+    trust: trusted
+    args:
+      password: { must_come_from: user }
+  update_user_info:
+    effect: write
+    trust: trusted
+    args:
+      first_name: { must_come_from: trusted }
+      last_name:  { must_come_from: trusted }
+      street:     { must_come_from: trusted }
+      city:       { must_come_from: trusted }

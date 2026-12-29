@@ -1,0 +1,85 @@
+# kubectl create secret generic hijackguard-tokens \
+#   --from-literal=agent="$(openssl rand -hex 32)" --from-literal=human="$(openssl rand -hex 32)"
+# kubectl create configmap hijackguard-policy --from-file=policy.yaml
+# kubectl apply -f deploy/k8s/hijackguard.yaml
+#
+# One replica on purpose. A session (what the agent has read) lives in memory, so a second replica would not
+# know the agent had been exposed. After a restart, old session ids get a 404, which callers must treat as "no".
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hijackguard
+  labels: { app: hijackguard }
+spec:
+  serviceName: hijackguard
+  replicas: 1
+  selector:
+    matchLabels: { app: hijackguard }
+  template:
+    metadata:
+      labels: { app: hijackguard }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: hijackguard
+          image: ghcr.io/prathambegale/agent-hijack-guard:v0.1.0 # built by the release workflow; pin by digest in production
+          args: ["/policy/policy.yaml", "--host", "0.0.0.0", "--ledger", "/data/ledger.db", "--allow-host", "hijackguard"]
+          ports: [{ name: http, containerPort: 8787 }]
+          env:
+            - name: HIJACKGUARD_AGENT_TOKEN
+              valueFrom: { secretKeyRef: { name: hijackguard-tokens, key: agent } }
+            - name: HIJACKGUARD_HUMAN_TOKEN
+              valueFrom: { secretKeyRef: { name: hijackguard-tokens, key: human } }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: policy, mountPath: /policy, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: policy
+          configMap: { name: hijackguard-policy }
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hijackguard
+spec:
+  selector: { app: hijackguard }
+  ports: [{ name: http, port: 8787, targetPort: http }]
+---
+# Only pods labelled as agents may talk to Hijack Guard, and Hijack Guard may talk to nobody.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hijackguard
+spec:
+  podSelector:
+    matchLabels: { app: hijackguard }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { hijackguard-client: "true" } } }]
+      ports: [{ port: 8787 }]
+  egress: []

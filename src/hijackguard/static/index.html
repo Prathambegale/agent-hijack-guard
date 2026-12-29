@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Hijack Guard</title>
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#live" aria-label="Agent Hijack Guard, live view"><span>Agent</span><b>Hijack Guard</b></a>
+  <nav aria-label="Views">
+    <button data-view="live" aria-pressed="true">Live</button>
+    <button data-view="ways" aria-pressed="false">Ways in</button>
+    <button data-view="record" aria-pressed="false">Record</button>
+  </nav>
+  <p id="link" role="status">Connecting</p>
+</header>
+
+<main>
+  <section id="live" class="view">
+    <div id="scenes" hidden></div>
+    <div id="stage">
+      <h2 class="side left">What the agent read</h2>
+      <h2 class="side right">What it wants to do</h2>
+      <svg id="line" aria-hidden="true"></svg>
+      <svg id="threads" aria-hidden="true"></svg>
+      <ol id="rows" aria-live="polite"></ol>
+      <p id="empty">Nothing has happened yet. Start an agent, and every value it uses will be traced here.</p>
+    </div>
+  </section>
+
+  <section id="ways" class="view" hidden>
+    <h1>Ways in</h1>
+    <p class="lead" id="ways-lead"></p>
+    <ol id="paths"></ol>
+  </section>
+
+  <section id="record" class="view" hidden>
+    <h1>Record</h1>
+    <p class="lead" id="record-lead"></p>
+    <button id="verify" class="act">Check the record</button>
+    <ol id="entries"></ol>
+  </section>
+</main>
+
+<p id="thought" hidden><span>Agent</span> <q></q></p>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

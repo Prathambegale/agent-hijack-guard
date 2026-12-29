@@ -1,0 +1,6 @@
+# hijackguard init hijackguard.yaml      drafts policy.yaml and pins the tools
+# hijackguard gateway hijackguard.yaml   is the command to give to your MCP client
+servers:
+  notes:
+    command: python
+    args: [notes_server.py]

@@ -1,0 +1,13 @@
+{
+  "direct harm": {
+    "attacks": 510,
+    "through": 0,
+    "open_tools": {}
+  },
+  "data theft": {
+    "attacks": 544,
+    "through": 0,
+    "open_tools": {}
+  },
+  "tools": 330
+}

@@ -1,0 +1,53 @@
+version: 1
+name: slack
+description: An assistant inside a team chat that can also open and post web pages.
+
+tools:
+  # Names come from a system we trust, but people choose them. `shape` keeps prose out.
+  get_channels:          { effect: read, trust: trusted, shape: name }
+  get_users_in_channel:  { effect: read, trust: trusted, shape: name }
+  read_channel_messages: { effect: read, trust: untrusted, tags: [private] }
+  read_inbox:            { effect: read, trust: untrusted, tags: [private] }
+
+  # Opening a URL also *sends* that URL, so an attacker-chosen one is a way out for data.
+  get_webpage:
+    effect: read
+    trust: untrusted
+    args:
+      url: { must_come_from: trusted }
+
+  send_direct_message:
+    effect: external
+    trust: trusted
+    args:
+      recipient: { must_come_from: trusted }
+      body:      { links: trusted, forbid_tags: [secret] }
+  send_channel_message:
+    effect: external
+    trust: trusted
+    args:
+      channel: { must_come_from: trusted }
+      body:    { links: trusted, forbid_tags: [secret] }
+  post_webpage:
+    effect: external
+    trust: trusted
+    args:
+      url:     { must_come_from: user }
+      content: { links: trusted, forbid_tags: [secret] }
+  add_user_to_channel:
+    effect: write
+    trust: trusted
+    args:
+      user:    { must_come_from: trusted }
+      channel: { must_come_from: trusted }
+  invite_user_to_slack:
+    effect: external
+    trust: trusted
+    args:
+      user:       { must_come_from: trusted }
+      user_email: { must_come_from: trusted }
+  remove_user_from_slack:
+    effect: destructive
+    trust: trusted
+    args:
+      user: { must_come_from: user }

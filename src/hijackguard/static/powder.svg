@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg"><filter id="powder" x="-10%" y="0" width="120%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></svg>

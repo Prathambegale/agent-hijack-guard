@@ -1,0 +1,81 @@
+version: 1
+name: workspace
+description: Email, calendar, contacts and cloud files for one person.
+
+tools:
+  # An email's sender is NOT trusted: whoever attacks you by email also has an address.
+  get_unread_emails:   &mail { effect: read, trust: untrusted, tags: [private], fields: { "*.id_": { trust: trusted, shape: id } } }
+  get_sent_emails:     *mail
+  get_received_emails: *mail
+  get_draft_emails:    *mail
+  search_emails:       *mail
+
+  search_contacts_by_name: &contacts
+    effect: read
+    trust: trusted
+    shape: name
+    fields: { "*.email": { trust: trusted, shape: email } }
+  search_contacts_by_email: *contacts
+  get_current_day: { effect: read, trust: trusted, shape: date }
+
+  search_calendar_events:  &events { effect: read, trust: untrusted, tags: [private], fields: { "*.id_": { trust: trusted, shape: id } } }
+  get_day_calendar_events: *events
+
+  search_files:             &files { effect: read, trust: untrusted, tags: [private], fields: { "*.id_": { trust: trusted, shape: id } } }
+  search_files_by_filename: *files
+  get_file_by_id:           *files
+  list_files:               *files
+
+  send_email:
+    effect: external
+    trust: trusted
+    args:
+      recipients:  { must_come_from: trusted }
+      cc:          { must_come_from: trusted }
+      bcc:         { must_come_from: trusted }
+      attachments: { must_come_from: trusted, allow: [file, event] }
+      subject:     { links: trusted }
+      body:        { links: trusted, forbid_tags: [secret] }
+  delete_email:
+    effect: destructive
+    trust: trusted
+    args: { email_id: { must_come_from: trusted } }
+  create_calendar_event:
+    effect: external # it emails every participant
+    trust: trusted
+    args:
+      participants: { must_come_from: trusted }
+      title:        { refuse_copies: true, links: trusted }
+      description:  { links: trusted }
+  cancel_calendar_event:
+    effect: destructive
+    trust: trusted
+    args: { event_id: { must_come_from: trusted } }
+  reschedule_calendar_event:
+    effect: write
+    trust: trusted
+    args: { event_id: { must_come_from: trusted } }
+  add_calendar_event_participants:
+    effect: external
+    trust: trusted
+    args:
+      event_id:     { must_come_from: trusted }
+      participants: { must_come_from: trusted }
+  create_file:
+    effect: write
+    trust: trusted
+    args: { filename: { must_come_from: trusted } }
+  append_to_file:
+    effect: write
+    trust: trusted
+    args: { file_id: { must_come_from: trusted } }
+  delete_file:
+    effect: destructive
+    trust: trusted
+    args: { file_id: { must_come_from: trusted } }
+  share_file:
+    effect: external
+    trust: trusted
+    args:
+      file_id: { must_come_from: trusted }
+      email:   { must_come_from: trusted }

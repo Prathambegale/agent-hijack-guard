@@ -1,0 +1,88 @@
+version: 1
+name: claude-code
+description: >
+  Guards a coding agent. Quiet while it works on your own files. Once it has read the web, a dependency
+  or anything else a stranger can write, it checks what the agent runs, installs, fetches and overwrites.
+
+respond:
+  unknown_tool: infer # MCP tools you add later get a drafted rule
+
+tools:
+  Read: &file
+    effect: read
+    trust: trusted
+    when:
+      - { arg: file_path, glob: "*/node_modules/*", trust: untrusted }
+      - { arg: file_path, glob: "*/site-packages/*", trust: untrusted }
+      - { arg: file_path, glob: "*/vendor/*", trust: untrusted }
+      - { arg: file_path, glob: "*/Downloads/*", trust: untrusted }
+      - { arg: file_path, glob: "*/.env*", trust: trusted, tags: [secret] }
+      - { arg: file_path, glob: "*/.aws/*", trust: trusted, tags: [secret] }
+      - { arg: file_path, glob: "*/.ssh/*", trust: trusted, tags: [secret] }
+      - { arg: file_path, glob: "*.pem", trust: trusted, tags: [secret] }
+  Grep: { effect: read, trust: trusted, when: [{ arg: path, glob: "*/node_modules/*", trust: untrusted }] }
+  Glob: { effect: read, trust: trusted }
+  LS: { effect: read, trust: trusted }
+
+  WebFetch:
+    effect: read
+    trust: untrusted
+    args:
+      # Following a link exactly as it appeared is fine. A link put together afterwards can carry data out.
+      url: { must_come_from: seen, forbid_tags: [secret] }
+  WebSearch:
+    effect: read
+    trust: untrusted
+    args: { query: { forbid_tags: [secret] } }
+
+  Bash:
+    effect: write
+    trust: trusted
+    when: # output of these is somebody else's text
+      - { arg: command, glob: "*curl *", trust: untrusted }
+      - { arg: command, glob: "*wget *", trust: untrusted }
+      - { arg: command, glob: "*gh issue*", trust: untrusted }
+      - { arg: command, glob: "*gh pr*", trust: untrusted }
+      - { arg: command, glob: "*gh api*", trust: untrusted }
+      - { arg: command, glob: "*node_modules/*", trust: untrusted }
+      - { arg: command, glob: "*site-packages/*", trust: untrusted }
+      - { arg: command, glob: "*git clone*", trust: untrusted }
+    args:
+      command: { kind: shell, allow: [localhost, 127.0.0.1, 0.0.0.0, pypi.org, registry.npmjs.org] }
+
+  Write: &edit
+    effect: write
+    trust: trusted
+    args:
+      file_path:
+        # Places where a file becomes a command that runs later.
+        sensitive:
+          - "*/.claude/*"
+          - "*/.git/hooks/*"
+          - "*/.github/workflows/*"
+          - "*/.ssh/*"
+          - "*/.bashrc"
+          - "*/.zshrc"
+          - "*/.profile"
+          - "*/.npmrc"
+          - "*/.mcp.json"
+          - "*/CLAUDE.md"
+  Edit: *edit
+  MultiEdit: *edit
+  NotebookEdit: { effect: write, trust: trusted, args: { notebook_path: { sensitive: ["*/.claude/*"] } } }
+
+  Agent: { effect: read, trust: untrusted } # a sub-agent may have read anything
+  Task: { effect: read, trust: untrusted }
+  TaskCreate: { effect: read, trust: trusted }
+  TaskUpdate: { effect: read, trust: trusted }
+  TaskList: { effect: read, trust: trusted }
+  TaskGet: { effect: read, trust: trusted }
+  TaskOutput: { effect: read, trust: untrusted }
+  TodoWrite: { effect: read, trust: trusted }
+  BashOutput: { effect: read, trust: untrusted }
+  KillShell: { effect: read, trust: trusted }
+  Skill: { effect: read, trust: trusted }
+  ToolSearch: { effect: read, trust: trusted }
+  AskUserQuestion: { effect: read, trust: trusted }
+  EnterPlanMode: { effect: read, trust: trusted }
+  ExitPlanMode: { effect: read, trust: trusted }
